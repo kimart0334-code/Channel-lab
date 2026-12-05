@@ -45,7 +45,7 @@ body{
 /* 게이지 */
 .gauge{padding:24px 0 18px;border-bottom:1px solid var(--line);text-align:center;position:relative}
 .gauge svg{width:100%;max-width:420px;height:auto;overflow:visible}
-.gauge .center{position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);pointer-events:none}
+.gauge .center{position:absolute;left:0;right:0;top:60%;transform:translateY(-50%);pointer-events:none}
 .gauge .center .t{font-size:12.5px;color:var(--ink2)}
 .gauge .center .g{font-size:15px;font-weight:800;margin-top:3px}
 
@@ -132,7 +132,7 @@ body{
 
 <!-- 등급 게이지 -->
 <div class="gauge">
-  <svg id="arc" viewBox="0 0 400 210"></svg>
+  <svg id="arc" viewBox="0 0 400 240"></svg>
   <div class="center">
     <div class="t">채널 지수</div>
     <div class="g" id="arcGrade">—</div>
@@ -237,7 +237,7 @@ let cur = "kimart0334";
 
 /* ── 게이지 그리기 */
 function drawArc(gi){
-  const cx=200, cy=180, r=150;
+  const cx=200, cy=205, r=140;
   const N = GRADES.length;
   const a0 = Math.PI, a1 = 0;              // 180° → 0°
   const colors = ["#22c55e","#84cc16","#3b82f6","#8b5cf6","#f97316","#ef4444"];
@@ -249,8 +249,8 @@ function drawArc(gi){
     const x2 = cx + Math.cos(a)*(r-16), y2 = cy - Math.sin(a)*(r-16);
     const c = colors[Math.min(colors.length-1, Math.floor(t*colors.length))];
     ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
-    const lx = cx + Math.cos(a)*(r+18), ly = cy - Math.sin(a)*(r+18);
-    labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="11" fill="var(--mut)" text-anchor="middle" dominant-baseline="middle">${GRADES[i]}</text>`;
+    const lx = cx + Math.cos(a)*(r+20), ly = cy - Math.sin(a)*(r+20);
+    labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="10.5" fill="var(--mut)" text-anchor="middle" dominant-baseline="middle">${GRADES[i]}</text>`;
   }
   const t = Math.max(0,Math.min(1, gi/(N-1)));
   const a = a0 + (a1-a0)*t;
