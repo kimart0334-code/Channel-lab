@@ -276,6 +276,26 @@ function render(){
       </div>`).join("");
   }
 
+  // 상위노출 키워드
+  const kw = KW[cur] || [];
+  document.getElementById("kwN").textContent = kw.length;
+  document.getElementById("kwTop").textContent = kw.filter(k=>k[1]===1).length;
+  document.getElementById("kwPost").textContent = total;
+  document.getElementById("kwRate").textContent = Math.round(ok/total*100)+"%";
+  const kt = document.getElementById("kwTbl");
+  if(!kw.length){
+    kt.innerHTML = `<tr><td colspan="3" style="color:var(--mut);padding:26px 0">노출된 키워드가 없습니다.</td></tr>`;
+  } else {
+    kt.innerHTML = kw.map(([k,tot,ch])=>`
+      <tr>
+        <td class="l" style="font-size:13px;font-weight:500;color:var(--ink)">${k}</td>
+        <td><div class="r">
+          <span class="pill ${tot===1?'g':'b'}">통합 ${tot}위</span>
+          <span class="pill ${ch===1?'g':'b'}">채널 ${ch}위</span></div></td>
+        <td class="na">—</td>
+      </tr>`).join("");
+  }
+
   renderPlan();
   document.getElementById("diag").classList.remove("on");
   document.getElementById("diagBtn").textContent="진단하기";
