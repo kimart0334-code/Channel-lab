@@ -74,15 +74,15 @@ body{
 .gauge{padding:26px 0 18px;border-bottom:1px solid var(--line);text-align:center}
 .gauge .gcap{font-size:12.5px;color:var(--mut);letter-spacing:.02em}
 .gauge .gval{font-size:22px;font-weight:800;margin-top:-14px;letter-spacing:-.02em}
-.gauge svg{width:100%;max-width:380px;height:auto;display:block;margin:4px auto 0}
+.gauge svg{width:100%;max-width:100%;height:auto;display:block;margin:2px auto 0}
 .gauge .gbar{position:relative;height:18px;margin:10px 30px 0;max-width:300px}
 .gauge .gbar .gtr{position:absolute;left:0;right:0;top:7px;height:3px;background:var(--track);border-radius:2px}
 .gauge .gbar .gfl{position:absolute;left:0;top:7px;height:3px;background:var(--blue);border-radius:2px;transition:width .8s ease}
 .gauge .gbar .gkn{position:absolute;top:0;width:17px;height:17px;border-radius:50%;background:var(--blue);transform:translateX(-50%);transition:left .8s ease}
 .gauge .gbar .glb{position:absolute;top:1px;right:-42px;font-size:10.5px;color:var(--mut)}
 .gauge .gl{fill:var(--ink2);font-size:11px;font-family:Pretendard,sans-serif}
-.gauge .gc{fill:var(--ink);font-size:15px;font-weight:700;font-family:Pretendard,sans-serif}
-.gauge .gv2{font-size:22px;font-weight:800;font-family:Pretendard,sans-serif}
+.gauge .gc{fill:var(--ink);font-size:17px;font-weight:700;font-family:Pretendard,sans-serif}
+.gauge .gv2{font-size:26px;font-weight:800;font-family:Pretendard,sans-serif}
 .gauge .gv{fill:var(--mut);font-size:10px;font-family:'JetBrains Mono',monospace}
 
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line)}
@@ -256,7 +256,7 @@ const TICK = ["#30d158","#30d158","#30d158","#30d158","#0a84ff","#0a84ff","#bf5a
 
 function drawGauge(svg, ratio, labels, caption, valueText, color){
   const cx=210, cy=214, r=144;
-  const ang = p => Math.PI*(1-p);
+  const ang = p => (190 - 200*p)*Math.PI/180;
   const pt = (p,rad) => [cx+rad*Math.cos(ang(p)), cy-rad*Math.sin(ang(p))];
   const n = labels ? labels.length-1 : 10;
   let out = "";
