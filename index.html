@@ -45,7 +45,11 @@ body{
 .acc .body>div:last-child{border-bottom:0}
 .acc .body>div b{font-weight:600;color:var(--ink)}
 
-.plist{margin-top:2px}
+.tbl.pl{margin-top:6px}
+.tbl.pl th{padding:10px 4px;font-size:11px;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line)}
+.tbl.pl td{padding:13px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.tbl.pl td.tt{text-align:left;font-size:12.5px;color:var(--ink);line-height:1.4}
+.tbl.pl td.tt .rs{display:block;font-size:10.5px;color:var(--mut);margin-top:3px}
 .post{padding:16px 0;border-bottom:1px solid var(--line);text-align:center}
 .post:last-child{border-bottom:0}
 .post .ph{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
@@ -64,19 +68,13 @@ body{
 .pill.r{background:var(--red)}
 
 /* 게이지 */
-.gauge{padding:28px 6px 22px;border-bottom:1px solid var(--line);text-align:center}
-.gauge .gcap{font-size:12.5px;color:var(--mut)}
-.gauge .gval{font-size:26px;font-weight:800;margin:6px 0 18px;letter-spacing:-.02em}
-.gbar{position:relative;height:12px;border-radius:6px;overflow:visible;
-  background:linear-gradient(90deg,#22c55e 0%,#84cc16 22%,#3b82f6 46%,#8b5cf6 62%,#f97316 80%,#ef4444 100%);
-  opacity:.28}
-.gbar .gfill{display:none}
-.gbar .gkn{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);
-  transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--bg);transition:left .8s cubic-bezier(.2,.8,.2,1)}
-.gscale{display:flex;justify-content:space-between;margin-top:10px;font-size:10.5px;color:var(--mut)}
-.gscale span:nth-child(2){color:var(--ink);font-weight:700}
+.gauge{padding:26px 0 18px;border-bottom:1px solid var(--line);text-align:center}
+.gauge .gcap{font-size:12.5px;color:var(--mut);letter-spacing:.02em}
+.gauge .gval{font-size:22px;font-weight:800;margin-top:-14px;letter-spacing:-.02em}
+.gauge svg{width:100%;max-width:300px;height:auto;display:block;margin:8px auto 0}
+.gauge .gl{fill:var(--mut);font-size:9.5px;font-family:Pretendard,sans-serif}
+.gauge .gv{fill:var(--mut);font-size:10px;font-family:'JetBrains Mono',monospace}
 
-/* 상위노출 요약 */
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line)}
 .strip div{padding:16px 4px;text-align:center;border-right:1px solid var(--line)}
 .strip div:last-child{border-right:0}
@@ -137,12 +135,14 @@ body{
 <!-- 등급 게이지 -->
 <div class="gauge">
   <div class="gcap">채널 지수</div>
+  <svg id="arc1" viewBox="0 0 340 210"></svg>
   <div class="gval" id="arcGrade">—</div>
-  <div class="gbar">
-    <div class="gfill" id="barFl"></div>
-    <div class="gkn" id="barKn"></div>
-  </div>
-  <div class="gscale"><span>일반</span><span id="barLb">—</span><span>최적4</span></div>
+</div>
+
+<div class="gauge">
+  <div class="gcap">노출률</div>
+  <svg id="arc2" viewBox="0 0 340 210"></svg>
+  <div class="gval" id="rateVal">—</div>
 </div>
 
 <div class="row">
@@ -161,7 +161,7 @@ body{
 
 <!-- 노출 표 -->
 <div class="sh">노출률 <small id="rateHead">—</small></div>
-<div class="plist" id="tbl"></div>
+<table class="tbl pl"><thead><tr><th>노출 상태</th><th>지수</th><th>제목</th></tr></thead><tbody id="tbl"></tbody></table></div>
 
 <!-- 상위노출 키워드 -->
 <div class="sh">상위노출 키워드 <small>최근 글 기준</small></div>
@@ -239,6 +239,52 @@ const KW = {
 
 let cur = "kimart0334";
 
+
+/* ── 자동차식 계기판 */
+function drawGauge(svg, ratio, labels){
+  const W=340,H=210,cx=170,cy=170,r=128;
+  const A0=200,A1=-20;                 // 왼쪽 200° → 오른쪽 -20°
+  const ang = p => A0 + (A1-A0)*p;
+  const pt = (p,rad) => {
+    const a = ang(p)*Math.PI/180;
+    return [cx+rad*Math.cos(a), cy-rad*Math.sin(a)];
+  };
+  const arcPath = (p0,p1,rad) => {
+    const [x0,y0]=pt(p0,rad), [x1,y1]=pt(p1,rad);
+    const large = Math.abs((A1-A0)*(p1-p0))>180?1:0;
+    return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${rad} ${rad} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  };
+  const n = labels ? labels.length-1 : 10;
+  let out = "";
+  // 눈금
+  for(let i=0;i<=n;i++){
+    const p=i/n, [x1,y1]=pt(p,r-2), [x2,y2]=pt(p,r-14);
+    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#4a4a4f" stroke-width="1.6"/>`;
+  }
+  // 컬러 밴드
+  const bands = [[0,.34,"#30d158"],[.34,.67,"#0a84ff"],[.67,1,"#ff9f0a"]];
+  bands.forEach(([a,b,c])=>{
+    out += `<path d="${arcPath(a,Math.min(b-0.005,1),r)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+  });
+  // 바늘
+  const [nx,ny]=pt(Math.max(0,Math.min(1,ratio)), r-26);
+  out += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ff453a" stroke-width="3.2" stroke-linecap="round"/>`;
+  out += `<circle cx="${cx}" cy="${cy}" r="7" fill="#2c2c2e" stroke="#ff453a" stroke-width="2.4"/>`;
+  // 라벨
+  if(labels){
+    labels.forEach((t,i)=>{
+      const [lx,ly]=pt(i/n, r+18);
+      out += `<text class="gl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+    });
+  } else {
+    [0,25,50,75,100].forEach(v=>{
+      const [lx,ly]=pt(v/100, r+16);
+      out += `<text class="gv" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
+    });
+  }
+  svg.innerHTML = out;
+}
+
 /* ── 렌더 */
 function renderPick(){
   const p = document.getElementById("pick");
@@ -261,9 +307,10 @@ function render(){
   document.getElementById("chTotal").textContent = "총 " + tot + "건 중 최근 " + total + "건";
 
   document.getElementById("arcGrade").textContent = GRADES[d.gi];
-  const pct = d.gi/(GRADES.length-1)*100;
-  document.getElementById("barKn").style.left = "calc(" + pct + "% - " + (pct-50)/50*9 + "px)";
-  document.getElementById("barLb").textContent = GRADES[d.gi];
+  drawGauge(document.getElementById("arc1"), d.gi/(GRADES.length-1), GRADES);
+  const rate = Math.round(ok/total*100);
+  document.getElementById("rateVal").textContent = rate + "%";
+  drawGauge(document.getElementById("arc2"), rate/100, null);
 
   const ptt=document.getElementById("pTotal"), pe=document.getElementById("pExp");
   ptt.textContent = d.crank>0 ? d.crank.toFixed(0)+"점" : "없음";
@@ -280,17 +327,14 @@ function render(){
   document.getElementById("rateHead").textContent =
     Math.round(ok/total*100)+"% · " + total + "편 중 " + ok + "편";
   if(!rows){
-    tb.innerHTML = `<div class="post"><div class="pr" style="padding:20px 0">본문 정밀 분석 전입니다.</div></div>`;
+    tb.innerHTML = `<tr><td colspan="3" style="color:var(--mut);padding:26px 0">본문 정밀 분석 전입니다.</td></tr>`;
   } else {
     tb.innerHTML = rows.map(([t,r,dt,why])=>`
-      <div class="post">
-        <div class="ph">
-          <span class="pill ${r?'g':'k'}">${r?'정상노출':'검색 비허용'}</span>
-          <span class="pill ${r?'b':'k'}">${r?(r===1?'1위':r+'위'):'없음'}</span>
-        </div>
-        <div class="pt">${t}</div>
-        <div class="pr">${why}</div>
-      </div>`).join("");
+      <tr>
+        <td><span class="pill ${r?'g':'k'}">${r?'정상노출':'검색 비허용'}</span></td>
+        <td><span class="pill ${r?'b':'k'}">${r?(r===1?'1위':r+'위'):'없음'}</span></td>
+        <td class="tt">${t}<span class="rs">${why}</span></td>
+      </tr>`).join("");
   }
 
   // 상위노출 키워드
