@@ -72,6 +72,11 @@ body{
 .gauge .gcap{font-size:12.5px;color:var(--mut);letter-spacing:.02em}
 .gauge .gval{font-size:22px;font-weight:800;margin-top:-14px;letter-spacing:-.02em}
 .gauge svg{width:100%;max-width:300px;height:auto;display:block;margin:8px auto 0}
+.gauge .gbar{position:relative;height:18px;margin:16px 26px 0;max-width:300px}
+.gauge .gbar .gtr{position:absolute;left:0;right:0;top:7px;height:3px;background:var(--track);border-radius:2px}
+.gauge .gbar .gfl{position:absolute;left:0;top:7px;height:3px;background:var(--blue);border-radius:2px;transition:width .8s ease}
+.gauge .gbar .gkn{position:absolute;top:0;width:17px;height:17px;border-radius:50%;background:var(--blue);transform:translateX(-50%);transition:left .8s ease}
+.gauge .gbar .glb{position:absolute;top:1px;right:-42px;font-size:10.5px;color:var(--mut)}
 .gauge .gl{fill:var(--mut);font-size:9.5px;font-family:Pretendard,sans-serif}
 .gauge .gv{fill:var(--mut);font-size:10px;font-family:'JetBrains Mono',monospace}
 
@@ -137,12 +142,14 @@ body{
   <div class="gcap">채널 지수</div>
   <svg id="arc1" viewBox="0 0 340 238"></svg>
   <div class="gval" id="arcGrade">—</div>
+  <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl1"></div><div class="gkn" id="kn1"></div><div class="glb" id="lb1">—</div></div>
 </div>
 
 <div class="gauge">
   <div class="gcap">노출률</div>
   <svg id="arc2" viewBox="0 0 340 238"></svg>
   <div class="gval" id="rateVal">—</div>
+  <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl2"></div><div class="gkn" id="kn2"></div><div class="glb" id="lb2">—</div></div>
 </div>
 
 <div class="row">
@@ -266,10 +273,9 @@ function drawGauge(svg, ratio, labels){
   bands.forEach(([a,b,c])=>{
     out += `<path d="${arcPath(a,Math.min(b-0.005,1),r)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
   });
-  // 바늘
-  const [nx,ny]=pt(Math.max(0,Math.min(1,ratio)), r-26);
-  out += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ff453a" stroke-width="3.2" stroke-linecap="round"/>`;
-  out += `<circle cx="${cx}" cy="${cy}" r="7" fill="#2c2c2e" stroke="#ff453a" stroke-width="2.4"/>`;
+  // 현재 위치 점
+  const [dx,dy]=pt(Math.max(0,Math.min(1,ratio)), r-9);
+  out += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="7" fill="#fff"/>`;
   // 라벨
   if(labels){
     labels.forEach((t,i)=>{
@@ -307,10 +313,17 @@ function render(){
   document.getElementById("chTotal").textContent = "총 " + tot + "건 중 최근 " + total + "건";
 
   document.getElementById("arcGrade").textContent = GRADES[d.gi];
+  const p1 = d.gi/(GRADES.length-1)*100;
   drawGauge(document.getElementById("arc1"), d.gi/(GRADES.length-1), GRADES);
+  document.getElementById("fl1").style.width = p1+"%";
+  document.getElementById("kn1").style.left = p1+"%";
+  document.getElementById("lb1").textContent = GRADES[d.gi];
   const rate = Math.round(ok/total*100);
   document.getElementById("rateVal").textContent = rate + "%";
   drawGauge(document.getElementById("arc2"), rate/100, null);
+  document.getElementById("fl2").style.width = rate+"%";
+  document.getElementById("kn2").style.left = rate+"%";
+  document.getElementById("lb2").textContent = rate+"%";
 
   const ptt=document.getElementById("pTotal"), pe=document.getElementById("pExp");
   ptt.textContent = d.crank>0 ? d.crank.toFixed(0)+"점" : "없음";
@@ -502,7 +515,7 @@ if(!standalone){
 
 if("serviceWorker" in navigator){
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(()=>{});
+    navigator.serviceWorker.register("sw.js?v=3").catch(()=>{});
   });
 }
 

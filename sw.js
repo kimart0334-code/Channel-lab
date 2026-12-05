@@ -1,4 +1,4 @@
-const CACHE = "chlab-v2";
+const CACHE = "chlab-v3";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.map(k => k !== CACHE && caches.delete(k))))
