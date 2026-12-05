@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>채널 연구소</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="채널연구소">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <style>
 :root{
   --bg:#1c1c1e; --ink:#f5f5f7; --ink2:#c7c7cc; --mut:#8e8e93; --line:#2c2c2e;
@@ -112,6 +119,9 @@ body{
 .diag{display:none;padding:6px 0 0}
 .diag.on{display:block}
 .diag p{font-size:14px;line-height:1.95;color:var(--ink2);margin:0 0 14px;text-align:justify}
+.install{display:none;margin-top:14px}
+.install.on{display:block}
+.install .hint{font-size:11.5px;color:var(--mut);text-align:center;margin-top:8px;line-height:1.7}
 .note{padding:24px 0 0;font-size:11px;color:var(--mut);text-align:center;line-height:1.7}
 </style>
 </head>
@@ -191,6 +201,11 @@ body{
 <!-- 처방 -->
 <div class="sh">처방 <small>하지 말 것 · 이렇게 쓸 것</small></div>
 <div id="plan"></div>
+
+<div class="install" id="installBox">
+  <button class="btn" id="installBtn">홈 화면에 추가</button>
+  <div class="hint" id="installHint"></div>
+</div>
 
 <button class="btn" id="diagBtn" style="margin-top:18px">진단하기</button>
 <section class="diag" id="diag"></section>
@@ -273,7 +288,54 @@ function renderPick(){
     const b=document.createElement("button");
     b.className="pb"; b.setAttribute("aria-pressed", id===cur?"true":"false");
     b.textContent=d.name;
-    b.onclick=()=>{cur=id; render();};
+    b.onclick=()=>{cur=id; 
+/* ── 홈 화면에 추가 */
+let deferredPrompt = null;
+const box = document.getElementById("installBox");
+const hint = document.getElementById("installHint");
+const btn = document.getElementById("installBtn");
+const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!standalone) box.classList.add("on");
+});
+
+window.addEventListener("appinstalled", () => {
+  box.classList.remove("on");
+});
+
+btn.onclick = async () => {
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if(outcome === "accepted") box.classList.remove("on");
+    deferredPrompt = null;
+    return;
+  }
+  // iOS 등 프롬프트가 없는 환경
+  hint.textContent = "사파리 하단 공유 버튼을 누르고 '홈 화면에 추가'를 고르세요.";
+};
+
+if(!standalone){
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(iOS){
+    box.classList.add("on");
+    hint.textContent = "공유 버튼 → 홈 화면에 추가";
+  } else if(!deferredPrompt){
+    // 설치 프롬프트가 아직 없어도 버튼은 보여 준다
+    setTimeout(()=>{ if(!standalone) box.classList.add("on"); }, 1200);
+  }
+}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+
+render();};
     p.appendChild(b);
   });
 }
