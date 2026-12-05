@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>채널 연구소</title>
+<style>
+:root{
+  --paper:#f6f4ee; --card:#fffdf8; --ink:#14181f; --ink2:#3c4553; --mut:#8b8677;
+  --rule:#ddd8ca; --green:#0b8f4e; --green-bg:#e7f3ec; --red:#c0392b; --red-bg:#fbeceb;
+  --amber:#b7791f; --stamp:#c0392b;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#11140f; --card:#181c17; --ink:#eef1e8; --ink2:#c3c9be; --mut:#7f8a77;
+  --rule:#2b3128; --green:#3ad07f; --green-bg:#132b1f; --red:#ff6b5e; --red-bg:#2b1715;
+  --amber:#e5b055; --stamp:#ff6b5e;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0 auto;max-width:780px;padding:18px 16px calc(48px + env(safe-area-inset-bottom));
+  background:var(--paper);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+  font-size:14px;line-height:1.6;
+  background-image:linear-gradient(var(--rule) .5px,transparent .5px);
+  background-size:100% 28px;background-position:0 6px;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0}
+.fade{opacity:0;animation:f .5s ease forwards}
+@keyframes f{to{opacity:1}}
+
+/* ── 머리 */
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;
+  border-bottom:2px solid var(--ink)}
+.top h1{font-family:'Black Han Sans',sans-serif;font-size:22px;letter-spacing:-.02em;line-height:1.15}
+.top h1 em{font-style:normal;color:var(--green)}
+.top .meta{text-align:right;font-size:10.5px;color:var(--mut);line-height:1.7}
+.top .meta b{color:var(--ink2);font-weight:600}
+
+/* ── 대상 선택 */
+.pick{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;min-width:0;scrollbar-width:none}
+.pick::-webkit-scrollbar{display:none}
+.pb{flex:none;border:1.5px solid var(--rule);background:var(--card);border-radius:9px;
+  padding:8px 12px;font:600 12.5px/1 inherit;color:var(--ink2);cursor:pointer}
+.pb[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.pb span{display:block;font:500 10px/1.6 'JetBrains Mono',monospace;opacity:.6;margin-top:3px}
+
+/* ── 판독 카드 */
+.sheet{background:var(--card);border:1px solid var(--rule);border-radius:4px;
+  margin-top:14px;padding:18px 16px 16px;position:relative;
+  box-shadow:0 1px 0 var(--rule),0 10px 24px rgba(20,24,31,.05)}
+.sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);border-radius:3px 0 0 3px}
+.sheet .cap{font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--mut);
+  text-transform:uppercase;margin-bottom:14px}
+
+/* 도장 */
+.stampwrap{position:relative}
+.stamp{position:absolute;right:2px;top:-6px;transform:rotate(-9deg);
+  border:2.5px solid var(--stamp);color:var(--stamp);border-radius:6px;padding:6px 12px;
+  font-family:'Black Han Sans',sans-serif;font-size:17px;letter-spacing:.02em;
+  opacity:.9;mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){.stamp{mix-blend-mode:normal;opacity:.85}}
+
+.gauges{display:flex;gap:14px;align-items:flex-end;margin-bottom:6px}
+.gauge{flex:1;min-width:0}
+.gauge svg{width:100%;height:auto;display:block}
+.gauge .gl{font-size:11.5px;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between}
+
+.rows{margin-top:16px;border-top:1px solid var(--rule)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.row .k{color:var(--mut)}
+.row .v{font-weight:700}
+.row .v small{font-weight:500;color:var(--mut);margin-left:4px;font-size:11px}
+
+/* ── 격자 */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:4px}
+.cell{aspect-ratio:1;border-radius:3px;display:grid;place-items:center;
+  font:700 9.5px/1 'JetBrains Mono',monospace}
+.cell.t1{background:var(--green);color:#fff}
+.cell.ok{background:var(--green-bg);color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.cell.no{background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red);opacity:.9}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:8px;height:8px;border-radius:2px;display:block}
+
+/* ── 원인 */
+.cause{margin-top:2px}
+.crow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-top:11px}
+.crow .nm{font-size:12.5px;font-weight:600}
+.crow .sc{font:700 12px/1 'JetBrains Mono',monospace;color:var(--ink2)}
+.track{grid-column:1/-1;height:7px;background:var(--rule);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.crow .note{grid-column:1/-1;font-size:11px;color:var(--mut);line-height:1.5}
+
+/* ── 발행 전 점검 */
+.check{margin-top:12px}
+textarea{width:100%;min-height:104px;resize:vertical;padding:11px;border-radius:8px;
+  border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);
+  font:14px/1.6 Pretendard,-apple-system,sans-serif}
+textarea:focus{outline:none;border-color:var(--green)}
+.btn{width:100%;margin-top:9px;padding:13px;border:0;border-radius:10px;background:var(--ink);
+  color:var(--card);font:800 14px/1 inherit;cursor:pointer;letter-spacing:-.01em}
+.btn:active{transform:translateY(1px)}
+.btn.g{background:var(--green)}
+.btn.ghost{background:transparent;color:var(--ink2);border:1.5px solid var(--rule)}
+.res{margin-top:12px;font-size:12.5px}
+.hit{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--rule)}
+.hit .tag{flex:none;font:700 9.5px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:4px;
+  letter-spacing:.06em}
+.tag.s3{background:var(--red);color:#fff}
+.tag.s2{background:var(--amber);color:#fff}
+.tag.s1{background:var(--rule);color:var(--ink2)}
+.hit b{font-weight:700}
+.hit small{color:var(--mut);display:block;font-size:11px}
+.clear{color:var(--green);font-weight:700;padding:10px 0}
+
+/* ── 진단 서술 */
+.diag{display:none;margin-top:14px}
+.diag.on{display:block;animation:f .35s ease}
+.diag h3{font-family:'Black Han Sans',sans-serif;font-size:15px;margin-bottom:9px}
+.diag p{margin:0 0 11px;font-size:13.5px;line-height:1.9;color:var(--ink2);text-align:justify}
+.diag p:last-child{margin:0}
+.footnote{margin-top:20px;padding-top:10px;border-top:1px solid var(--rule);
+  font-size:10.5px;color:var(--mut);line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>채널 <em>연구소</em></h1>
+  <div class="meta">
+    <div>판독 <b id="mDate">2026.12.05 19:12</b></div>
+    <div>표본 <b id="mN">20</b>편 · 1차 스캔</div>
+    <div>근거 <b>채널탭 실측</b></div>
+  </div>
+</div>
+
+<div class="pick" id="pick"></div>
+
+<!-- 판독 결과 -->
+<section class="sheet stampwrap">
+  <div class="cap">Channel Diagnosis</div>
+  <div class="stamp" id="stamp">일반</div>
+  <div class="gauges">
+    <div class="gauge">
+      <svg viewBox="0 0 140 84">
+        <g stroke="var(--rule)" stroke-width="1.5">
+          <line x1="12" y1="70" x2="12" y2="62"/><line x1="32" y1="34" x2="37" y2="40"/>
+          <line x1="70" y1="22" x2="70" y2="30"/><line x1="108" y1="34" x2="103" y2="40"/>
+          <line x1="128" y1="70" x2="128" y2="62"/>
+        </g>
+        <path d="M12 70a58 58 0 0 1 116 0" fill="none" stroke="var(--rule)" stroke-width="7" stroke-linecap="round"/>
+        <path id="a1" d="M12 70a58 58 0 0 1 116 0" fill="none" stroke="var(--green)" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="182" stroke-dashoffset="182"/>
+        <text id="v1" x="70" y="62" text-anchor="middle" font-size="30" font-weight="800"
+              fill="var(--ink)" font-family="JetBrains Mono,monospace">0</text>
+        <text x="70" y="78" text-anchor="middle" font-size="9" fill="var(--mut)"
+              font-family="JetBrains Mono,monospace">LAB INDEX</text>
+      </svg>
+      <div class="gl"><span>자체지수</span><span id="g1">—</span></div>
+    </div>
+    <div class="gauge">
+      <svg viewBox="0 0 140 84">
+        <g stroke="var(--rule)" stroke-width="1.5">
+          <line x1="12" y1="70" x2="12" y2="62"/><line x1="32" y1="34" x2="37" y2="40"/>
+          <line x1="70" y1="22" x2="70" y2="30"/><line x1="108" y1="34" x2="103" y2="40"/>
+          <line x1="128" y1="70" x2="128" y2="62"/>
+        </g>
+        <path d="M12 70a58 58 0 0 1 116 0" fill="none" stroke="var(--rule)" stroke-width="7" stroke-linecap="round"/>
+        <path id="a2" d="M12 70a58 58 0 0 1 116 0" fill="none" stroke="var(--amber)" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="182" stroke-dashoffset="182"/>
+        <text id="v2" x="70" y="62" text-anchor="middle" font-size="30" font-weight="800"
+              fill="var(--ink)" font-family="JetBrains Mono,monospace">0</text>
+        <text x="70" y="78" text-anchor="middle" font-size="9" fill="var(--mut)"
+              font-family="JetBrains Mono,monospace">NAVER INDEX</text>
+      </svg>
+      <div class="gl"><span>네이버지수</span><span id="g2">—</span></div>
+    </div>
+  </div>
+
+  <div class="rows">
+    <div class="row"><span class="k">최근 글 노출</span><span class="v" id="r1">—</span></div>
+    <div class="row"><span class="k">검색 비허용(누락)</span><span class="v" id="r2">—</span></div>
+    <div class="row"><span class="k">블록 1위</span><span class="v" id="r3">—</span></div>
+    <div class="row"><span class="k">C-RANK</span><span class="v" id="r4">—</span></div>
+    <div class="row" style="border-bottom:0"><span class="k">최근 발행</span><span class="v" id="r5">—</span></div>
+  </div>
+</section>
+
+<!-- 노출 지도 -->
+<section class="sheet">
+  <div class="cap">01 · Exposure Map</div>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <span><i style="background:var(--green)"></i>1위</span>
+    <span><i style="background:var(--green-bg);box-shadow:inset 0 0 0 1px var(--green)"></i>2위 이하</span>
+    <span><i style="background:var(--red-bg);box-shadow:inset 0 0 0 1px var(--red)"></i>검색 비허용</span>
+  </div>
+</section>
+
+<!-- 원인 -->
+<section class="sheet">
+  <div class="cap">02 · Cause Analysis</div>
+  <div class="cause" id="cause"></div>
+</section>
+
+<!-- 발행 전 점검 -->
+<section class="sheet">
+  <div class="cap">03 · Pre-flight Check</div>
+  <div class="check">
+    <textarea id="draft" placeholder="발행 전 글을 붙여 넣으면 위험 표현을 짚어 드립니다."></textarea>
+    <button class="btn" id="run">검사하기</button>
+    <div class="res" id="res"></div>
+  </div>
+</section>
+
+<button class="btn g" id="diagBtn" style="margin-top:16px">진단하기</button>
+<section class="diag" id="diag"></section>
+
+<div class="footnote">
+  자체지수는 노출률·1위 비율로 계산한 우리 산식입니다. 네이버지수는 노출 편수와 1위 건수만 반영합니다.<br>
+  원인 분석의 막대는 최근 글 표본을 근거로 한 추정이며, 네이버가 공개하지 않은 값은 추정으로 표시했습니다.
+</div>
+
+<script>
+const LIB = {
+  "욕설·비속어": {3:["씨발","시발","좆","병신","지랄","개새끼"],
+    2:["ㅅㅂ","ㅂㅅ","ㅈㄹ","닥쳐","꺼져"]},
+  "혐오·차별": {3:["짱깨","김치녀","한남충","페미충","틀딱","급식충"], 2:["된장녀"]},
+  "의료·건강": {3:["완치","재발 없음","부작용 없음","무통증","특효","명의","최고","유일","국내 1위","반영구","보장"],
+    2:["치료 효과","성공률","전후 사진","체험단"]},
+  "식품·다이어트": {3:["혈당 관리","체지방 감소","면역력 강화","면역력 증진","다이어트약","항암","고혈압 예방","당뇨 치료"],
+    2:["다이어트","콜레스테롤","숙변","영양제"]},
+  "화장품": {3:["아토피","건선","피부재생","보톡스","필러","셀룰라이트 제거"], 2:["여드름 개선","미백","주름개선"]},
+  "금융·투자": {3:["원금 보장","수익 보장","확정 수익","손실 없음","100% 승인"], 2:["고수익","급등주"]},
+  "도박·불법": {3:["토토","바카라","파워볼","대포통장","마약"], 2:["먹튀","환전"]},
+  "대가성 표기": {3:["소정의 지원","제공받아 작성","수수료를 받"], 2:["협찬","체험단"]}
+};
+const PAT = [[/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/,"휴대전화번호",3],
+             [/[\w.+-]+@[\w-]+\.[\w.]+/,"이메일 주소",2],
+             [/원금\s*보장/,"원금 보장",3]];
+
+const DATA = {
+  "kimart0334":{name:"모카의 한입노트",sub:"kimart0334",index:77.5,grade:"준최7",naver:72.5,grade2:"양호",
+    ranks:[1,1,null,1,1,null,1,1,1,1,2,1,1,null,null,null,1,1,1,1],sample:20,recent:"12월 5일",
+    causes:[["주제 이탈",18,"음식·일상으로 일관됩니다. 흔들림 없음"],
+            ["유사 문서",62,"빠진 5편이 모두 신제품·한정판 동시 발행 글"],
+            ["누락 누적",25,"20편 중 5편. 아직 등급이 깎이는 구간은 아님"],
+            ["발행 리듬",20,"최근 30일 고르게 발행"],
+            ["제목·본문 정합",30,"빠진 글의 제목이 상대적으로 김"],
+            ["대가성 표기",45,"체험단 글 표기 위치 확인 필요"]]},
+  "kimart0922":{name:"클래식 노트",sub:"kimart0922",index:15,grade:"일반",naver:0,grade2:"위험",
+    ranks:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],sample:20,recent:"12월 5일",
+    causes:[["주제 이탈",92,"스팀·IT·살림·공모주·건강까지 열 갈래 혼재"],
+            ["유사 문서",40,"주제별 경쟁 글과 붙어도 채널 신뢰가 먼저 걸림"],
+            ["누락 누적",100,"20편 전부 누락. 등급 하락 구간을 한참 넘음"],
+            ["발행 리듬",45,"발행은 꾸준하나 주제가 바뀜"],
+            ["제목·본문 정합",50,"대괄호 머리말이 붙은 글이 다수"],
+            ["대가성 표기",30,"확인 필요"]]},
+  "hoya1082":{name:"피 맑음, 간 흐림",sub:"hoya1082",index:95,grade:"최적4",naver:90,grade2:"우수",
+    ranks:[1,1,1,1,1,1,1,1,2,2,1,2,1,1,1],sample:15,recent:"12월 5일",
+    causes:[["주제 이탈",10,"건강 단일 주제. 축이 흔들리지 않음"],
+            ["유사 문서",25,"경쟁 글 많은 키워드에서도 1위"],
+            ["누락 누적",0,"누락 0편"],
+            ["발행 리듬",15,"최근 15편 규칙적"],
+            ["제목·본문 정합",20,"제목과 본문이 일치"],
+            ["대가성 표기",35,"협찬 글 표기 위치 확인 필요"]]}
+};
+
+const ARC = 182;
+let cur = "kimart0334";
+
+function colorFor(v){ return v>=60 ? "var(--red)" : v>=35 ? "var(--amber)" : "var(--green)"; }
+
+function renderTop(){
+  const p = document.getElementById("pick");
+  p.innerHTML = "";
+  Object.entries(DATA).forEach(([id,d])=>{
+    const b = document.createElement("button");
+    b.className = "pb";
+    b.setAttribute("aria-pressed", id===cur ? "true":"false");
+    b.innerHTML = `${d.name}<span>${d.sub}</span>`;
+    b.onclick = ()=>{ cur = id; render(); };
+    p.appendChild(b);
+  });
+}
+
+function render(){
+  const d = DATA[cur];
+  const total = d.ranks.length;
+  const ok = d.ranks.filter(r=>r).length;
+  const first = d.ranks.filter(r=>r===1).length;
+
+  // 도장
+  const st = document.getElementById("stamp");
+  st.textContent = d.grade;
+  st.style.borderColor = d.index>=80 ? "var(--green)" : d.index>=40 ? "var(--amber)" : "var(--stamp)";
+  st.style.color = d.index>=80 ? "var(--green)" : d.index>=40 ? "var(--amber)" : "var(--stamp)";
+
+  // 게이지
+  document.getElementById("a1").setAttribute("stroke-dashoffset", (ARC*(1-d.index/100)).toFixed(1));
+  document.getElementById("a2").setAttribute("stroke-dashoffset", (ARC*(1-d.naver/100)).toFixed(1));
+  countTo("v1", d.index); countTo("v2", d.naver);
+  document.getElementById("g1").textContent = d.grade;
+  document.getElementById("g2").textContent = d.grade2;
+
+  // 행
+  document.getElementById("mN").textContent = total;
+  document.getElementById("mDate").textContent = "2026.12.05 19:12";
+  document.getElementById("r1").innerHTML = `${ok} / ${total}<small>${Math.round(ok/total*100)}%</small>`;
+  document.getElementById("r2").innerHTML = `${total-ok} 편`;
+  document.getElementById("r3").innerHTML = `${first} 건`;
+  document.getElementById("r4").innerHTML = d.index>=90?"—":(d.index*0.88).toFixed(1);
+  document.getElementById("r5").innerHTML = `${total} 편`;
+
+  // 격자
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  d.ranks.forEach((r,i)=>{
+    const c = document.createElement("div");
+    c.className = "cell " + (!r ? "no" : r===1 ? "t1" : "ok");
+    c.textContent = r ? r : "✕";
+    c.title = `${i+1}번째 글`;
+    g.appendChild(c);
+  });
+
+  // 원인
+  const cs = document.getElementById("cause");
+  cs.innerHTML = d.causes.map(([nm,sc,note])=>`
+    <div class="crow">
+      <div class="nm">${nm}</div>
+      <div class="sc">${sc}</div>
+      <div class="track"><i style="width:${sc}%;background:${colorFor(sc)}"></i></div>
+      <div class="note">${note}</div>
+    </div>`).join("");
+
+  document.getElementById("diag").classList.remove("on");
+  const db = document.getElementById("diagBtn");
+  db.textContent = "진단하기";
+  renderTop();
+}
+
+function countTo(id, t){
+  const el = document.getElementById(id);
+  const s = performance.now(), dur = 800;
+  (function step(now){
+    const p = Math.min(1,(now-s)/dur), e = 1-Math.pow(1-p,3);
+    el.textContent = (t*e).toFixed(1);
+    if(p<1) requestAnimationFrame(step);
+  })(s);
+}
+
+/* ── 발행 전 점검 */
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+function checkText(text){
+  const hits = [];
+  const t = text.replace(/\s+/g," ");
+  for(const [cat, lv] of Object.entries(LIB)){
+    for(const sev of [3,2]){
+      for(const term of (lv[sev]||[])){
+        const i = t.indexOf(term);
+        if(i<0) continue;
+        const ctx = t.slice(Math.max(0,i-16), i+term.length+16);
+        const negated = /않|아니|없|금지|주의|아닙니다/.test(ctx);
+        hits.push({cat, term, sev: negated ? Math.max(1,sev-1) : sev, ctx, negated});
+      }
+    }
+  }
+  for(const [rx,name,sev] of PAT){
+    const m = t.match(rx);
+    if(m) hits.push({cat:"개인정보", term:name+" ("+m[0]+")", sev, ctx:"", negated:false});
+  }
+  // 대가성 표기 위치 검사
+  const hasMark = /광고|협찬|제공|지원/.test(t.slice(0,300));
+  const hasBody = /협찬|제공받|소정의/.test(t);
+  if(hasBody && !hasMark) hits.push({cat:"대가성 표기", term:"표기가 본문 뒤쪽에만 있음", sev:3,
+    ctx:"제목이나 첫 문단에 표기가 없습니다", negated:false});
+  return hits.sort((a,b)=>b.sev-a.sev);
+}
+
+document.getElementById("run").onclick = ()=>{
+  const txt = document.getElementById("draft").value.trim();
+  const out = document.getElementById("res");
+  if(!txt){ out.innerHTML = '<div class="clear">검사할 글을 붙여 넣어 주세요.</div>'; return; }
+  const hits = checkText(txt);
+  if(!hits.length){ out.innerHTML = '<div class="clear">걸리는 표현이 없습니다.</div>'; return; }
+  out.innerHTML = hits.slice(0,8).map(h=>`
+    <div class="hit">
+      <span class="tag s${h.sev}">${h.sev===3?"위험":h.sev===2?"주의":"참고"}</span>
+      <div><b>${esc(h.term)}</b><small>${esc(h.cat)}${h.negated?" · 부정 문맥이라 강등":""} — ${esc(h.ctx)}</small></div>
+    </div>`).join("");
+};
+
+/* ── 진단 서술 */
+const DIAG = {
+  "kimart0334":["최근 20편 중 15편이 채널탭에 잡혔고 그중 14편이 1위입니다. 오색별빛정원전이나 스타벅스 헬로키티처럼 경쟁 글이 수십 개 붙는 키워드에서도 첫 자리를 지키고 있어, 채널 자체의 힘은 이미 충분합니다.",
+    "문제는 남은 5편입니다. 성시경 라면, 배라 이달의 맛, CU 두쫀쿠, 신라면 해물&어묵, 세븐일레븐 치킨데이 — 전부 신제품·한정판 소식이고 발행일이 11월 말에서 12월 5일 사이에 몰려 있습니다. 같은 날 같은 소재로 글이 쏟아지면 어느 글을 올릴지 판단하는 데 시간이 걸립니다. 네이버도 등록 후 24시간 안에 반영된다고 안내하고 있어, 이 5편은 아직 결론을 낼 때가 아닙니다.",
+    "이번 주 할 일은 새 글을 더 쓰는 게 아니라 일주일 뒤 이 5편을 다시 재는 것입니다. 그때도 안 살아나는 글만 제목을 손보세요. 대신 체험단 글의 대가성 표기부터 확인해야 합니다. 본문 끝에만 적혀 있으면 순위가 떨어지는 동시에 법에도 걸립니다."],
+  "kimart0922":["20편 전부가 검색에서 빠졌습니다. 한두 편의 누락이 아니라 채널 전체가 신뢰를 잃은 상태입니다. 그런데 더 큰 문제는 순위가 아니라 주제입니다.",
+    "스팀 게임, 맥북 할인, 공모주 청약, 욕실 수전, 손난로, 건조기, 케이크, 명상 앱, 건강검진 — 20편 안에 서로 다른 업종이 열 갈래 넘게 섞여 있습니다. 네이버는 채널을 한 사람이 한 주제로 쌓는 기록으로 보고, 주제가 흔들리면 개별 글의 품질과 무관하게 채널 신뢰를 깎습니다. 그 결과가 지금의 0/20입니다.",
+    "되돌리는 순서는 반대입니다. 새 주제를 더 넣지 말고, 이미 쓴 글 중 가장 반응이 좋았던 한 갈래만 골라 2~3주 그 주제로만 발행하세요. 그 기간에 다른 주제를 한 편이라도 섞으면 처음부터 다시 시작입니다."],
+  "hoya1082":["15편 전부 노출, 그중 12편이 1위입니다. 건강 하나만 파는 채널이라 주제 축이 흔들리지 않고, 그래서 개별 글의 경쟁력이 그대로 순위로 나옵니다.",
+    "다만 표본이 15편뿐이라 이 수치를 그대로 믿기는 이릅니다. 최근 글이 생굴·노로, 독감 주사, 잔기침처럼 계절성 질환에 몰려 있는데, 이건 지금 시기에만 먹히는 키워드입니다. 1월이 지나면 같은 방식으로 1위가 나오지 않습니다.",
+    "다음 달을 준비하려면 계절 키워드와 상시 키워드를 7:3으로 섞으세요. 상시 쪽은 건강검진 수치 읽기처럼 계절과 무관하게 매달 검색되는 것들입니다. 그리고 건강 주제는 금칙어 리스크가 가장 큽니다. 혈당·면역·치료 같은 단어는 한 번만 잘못 써도 식품표시광고법 위반이 되니, 발행 전 점검을 습관으로 두세요."]
+};
+
+document.getElementById("diagBtn").onclick = ()=>{
+  const el = document.getElementById("diag"), btn = document.getElementById("diagBtn");
+  if(el.classList.contains("on")){ el.classList.remove("on"); btn.textContent="진단하기"; return; }
+  const d = DATA[cur];
+  el.innerHTML = `<h3>${d.name} — 판독 소견</h3>` + DIAG[cur].map(p=>`<p>${p}</p>`).join("");
+  el.classList.add("on"); btn.textContent = "접기";
+  setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80);
+};
+
+render();
+</script>
+</body>
+</html>
