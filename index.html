@@ -71,13 +71,15 @@ body{
 .gauge{padding:26px 0 18px;border-bottom:1px solid var(--line);text-align:center}
 .gauge .gcap{font-size:12.5px;color:var(--mut);letter-spacing:.02em}
 .gauge .gval{font-size:22px;font-weight:800;margin-top:-14px;letter-spacing:-.02em}
-.gauge svg{width:100%;max-width:300px;height:auto;display:block;margin:8px auto 0}
+.gauge svg{width:100%;max-width:380px;height:auto;display:block;margin:4px auto 0}
 .gauge .gbar{position:relative;height:18px;margin:16px 26px 0;max-width:300px}
 .gauge .gbar .gtr{position:absolute;left:0;right:0;top:7px;height:3px;background:var(--track);border-radius:2px}
 .gauge .gbar .gfl{position:absolute;left:0;top:7px;height:3px;background:var(--blue);border-radius:2px;transition:width .8s ease}
 .gauge .gbar .gkn{position:absolute;top:0;width:17px;height:17px;border-radius:50%;background:var(--blue);transform:translateX(-50%);transition:left .8s ease}
 .gauge .gbar .glb{position:absolute;top:1px;right:-42px;font-size:10.5px;color:var(--mut)}
-.gauge .gl{fill:var(--mut);font-size:9.5px;font-family:Pretendard,sans-serif}
+.gauge .gl{fill:var(--mut);font-size:10.5px;font-family:Pretendard,sans-serif}
+.gauge .gc{fill:var(--mut);font-size:12px;font-family:Pretendard,sans-serif}
+.gauge .gv2{fill:var(--ink);font-size:19px;font-weight:700;font-family:Pretendard,sans-serif}
 .gauge .gv{fill:var(--mut);font-size:10px;font-family:'JetBrains Mono',monospace}
 
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line)}
@@ -140,15 +142,13 @@ body{
 <!-- 등급 게이지 -->
 <div class="gauge">
   <div class="gcap">채널 지수</div>
-  <svg id="arc1" viewBox="0 0 340 238"></svg>
-  <div class="gval" id="arcGrade">—</div>
+  <svg id="arc1" viewBox="0 0 400 250"></svg>
   <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl1"></div><div class="gkn" id="kn1"></div><div class="glb" id="lb1">—</div></div>
 </div>
 
 <div class="gauge">
   <div class="gcap">노출률</div>
-  <svg id="arc2" viewBox="0 0 340 238"></svg>
-  <div class="gval" id="rateVal">—</div>
+  <svg id="arc2" viewBox="0 0 400 250"></svg>
   <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl2"></div><div class="gkn" id="kn2"></div><div class="glb" id="lb2">—</div></div>
 </div>
 
@@ -247,47 +247,43 @@ const KW = {
 let cur = "kimart0334";
 
 
-/* ── 자동차식 계기판 */
-function drawGauge(svg, ratio, labels){
-  const W=340,H=210,cx=170,cy=170,r=128;
-  const A0=200,A1=-20;                 // 왼쪽 200° → 오른쪽 -20°
-  const ang = p => A0 + (A1-A0)*p;
-  const pt = (p,rad) => {
-    const a = ang(p)*Math.PI/180;
-    return [cx+rad*Math.cos(a), cy-rad*Math.sin(a)];
-  };
-  const arcPath = (p0,p1,rad) => {
-    const [x0,y0]=pt(p0,rad), [x1,y1]=pt(p1,rad);
-    const large = Math.abs((A1-A0)*(p1-p0))>180?1:0;
-    return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${rad} ${rad} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  };
+/* ── 계기판(반원 눈금 + 점) ── */
+const TICK = ["#30d158","#30d158","#30d158","#30d158","#0a84ff","#0a84ff","#bf5af2","#bf5af2","#ff9f0a","#ff9f0a","#ff9f0a","#ff453a"];
+
+function drawGauge(svg, ratio, labels, caption, valueText){
+  const W=400,H=250,cx=200,cy=212,r=152;
+  const ang = p => Math.PI*(1-p);          // 180° → 0°
+  const pt = (p,rad) => [cx+rad*Math.cos(ang(p)), cy-rad*Math.sin(ang(p))];
   const n = labels ? labels.length-1 : 10;
   let out = "";
+  // 바탕 호
+  const [sx,sy]=pt(0,r), [ex,ey]=pt(1,r);
+  out += `<path d="M${sx} ${sy} A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#3a3a3c" stroke-width="1.6"/>`;
   // 눈금
   for(let i=0;i<=n;i++){
-    const p=i/n, [x1,y1]=pt(p,r-2), [x2,y2]=pt(p,r-14);
-    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#4a4a4f" stroke-width="1.6"/>`;
+    const p=i/n;
+    const [x1,y1]=pt(p,r-11), [x2,y2]=pt(p,r+2);
+    const c = labels ? TICK[i] : "#4a4a4f";
+    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${labels?3.4:1.6}" stroke-linecap="round"/>`;
   }
-  // 컬러 밴드
-  const bands = [[0,.34,"#30d158"],[.34,.67,"#0a84ff"],[.67,1,"#ff9f0a"]];
-  bands.forEach(([a,b,c])=>{
-    out += `<path d="${arcPath(a,Math.min(b-0.005,1),r)}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
-  });
-  // 현재 위치 점
-  const [dx,dy]=pt(Math.max(0,Math.min(1,ratio)), r-9);
-  out += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="7" fill="#fff"/>`;
+  // 위치 점
+  const [dx,dy]=pt(Math.max(0,Math.min(1,ratio)), r-3);
+  out += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="8" fill="#fff"/>`;
   // 라벨
   if(labels){
     labels.forEach((t,i)=>{
-      const [lx,ly]=pt(i/n, r+18);
+      const [lx,ly]=pt(i/n, r+22);
       out += `<text class="gl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
     });
   } else {
     [0,25,50,75,100].forEach(v=>{
-      const [lx,ly]=pt(v/100, r+16);
-      out += `<text class="gv" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
+      const [lx,ly]=pt(v/100, r+22);
+      out += `<text class="gl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
     });
   }
+  // 가운데 글자
+  out += `<text class="gc" x="${cx}" y="${cy-42}" text-anchor="middle">${caption}</text>`;
+  out += `<text class="gv2" x="${cx}" y="${cy-14}" text-anchor="middle">${valueText}</text>`;
   svg.innerHTML = out;
 }
 
@@ -312,15 +308,13 @@ function render(){
   const tot = {kimart0334:42, kimart0922:40, hoya1082:15}[cur] || total;
   document.getElementById("chTotal").textContent = "총 " + tot + "건 중 최근 " + total + "건";
 
-  document.getElementById("arcGrade").textContent = GRADES[d.gi];
   const p1 = d.gi/(GRADES.length-1)*100;
-  drawGauge(document.getElementById("arc1"), d.gi/(GRADES.length-1), GRADES);
+  drawGauge(document.getElementById("arc1"), d.gi/(GRADES.length-1), GRADES, "채널 지수", GRADES[d.gi]);
   document.getElementById("fl1").style.width = p1+"%";
   document.getElementById("kn1").style.left = p1+"%";
   document.getElementById("lb1").textContent = GRADES[d.gi];
   const rate = Math.round(ok/total*100);
-  document.getElementById("rateVal").textContent = rate + "%";
-  drawGauge(document.getElementById("arc2"), rate/100, null);
+  drawGauge(document.getElementById("arc2"), rate/100, null, "노출률", rate+"%");
   document.getElementById("fl2").style.width = rate+"%";
   document.getElementById("kn2").style.left = rate+"%";
   document.getElementById("lb2").textContent = rate+"%";
