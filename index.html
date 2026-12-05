@@ -242,7 +242,7 @@ const PAT = [[/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/,"휴대전화번호",3],
              [/원금\s*보장/,"원금 보장",3]];
 
 const DATA = {
-  "kimart0334":{name:"모카의 한입노트",sub:"kimart0334",index:77.5,grade:"준최7",naver:72.5,grade2:"양호",
+  "kimart0334":{name:"모카의 한입노트",sub:"kimart0334",index:77.5,grade:"준최7",naver:72.5,grade2:"양호",crank:68.5,
     ranks:[1,1,null,1,1,null,1,1,1,1,2,1,1,null,null,null,1,1,1,1],sample:20,recent:"12월 5일",
     causes:[["주제 이탈",18,"음식·일상으로 일관됩니다. 흔들림 없음"],
             ["유사 문서",62,"빠진 5편이 모두 신제품·한정판 동시 발행 글"],
@@ -250,7 +250,7 @@ const DATA = {
             ["발행 리듬",20,"최근 30일 고르게 발행"],
             ["제목·본문 정합",30,"빠진 글의 제목이 상대적으로 김"],
             ["대가성 표기",45,"체험단 글 표기 위치 확인 필요"]]},
-  "kimart0922":{name:"클래식 노트",sub:"kimart0922",index:15,grade:"일반",naver:0,grade2:"위험",
+  "kimart0922":{name:"클래식 노트",sub:"kimart0922",index:15,grade:"일반",naver:0,grade2:"위험",crank:0,
     ranks:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],sample:20,recent:"12월 5일",
     causes:[["주제 이탈",92,"스팀·IT·살림·공모주·건강까지 열 갈래 혼재"],
             ["유사 문서",40,"주제별 경쟁 글과 붙어도 채널 신뢰가 먼저 걸림"],
@@ -258,7 +258,7 @@ const DATA = {
             ["발행 리듬",45,"발행은 꾸준하나 주제가 바뀜"],
             ["제목·본문 정합",50,"대괄호 머리말이 붙은 글이 다수"],
             ["대가성 표기",30,"확인 필요"]]},
-  "hoya1082":{name:"피 맑음, 간 흐림",sub:"hoya1082",index:95,grade:"최적4",naver:90,grade2:"우수",
+  "hoya1082":{name:"피 맑음, 간 흐림",sub:"hoya1082",index:95,grade:"최적4",naver:90,grade2:"우수",crank:94,
     ranks:[1,1,1,1,1,1,1,1,2,2,1,2,1,1,1],sample:15,recent:"12월 5일",
     causes:[["주제 이탈",10,"건강 단일 주제. 축이 흔들리지 않음"],
             ["유사 문서",25,"경쟁 글 많은 키워드에서도 1위"],
@@ -311,7 +311,7 @@ function render(){
   document.getElementById("r1").innerHTML = `${ok} / ${total}<small>${Math.round(ok/total*100)}%</small>`;
   document.getElementById("r2").innerHTML = `${total-ok} 편`;
   document.getElementById("r3").innerHTML = `${first} 건`;
-  document.getElementById("r4").innerHTML = d.index>=90?"—":(d.index*0.88).toFixed(1);
+  document.getElementById("r4").innerHTML = d.crank.toFixed(1);
   document.getElementById("r5").innerHTML = `${total} 편`;
 
   // 격자
