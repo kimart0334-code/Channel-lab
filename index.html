@@ -137,7 +137,7 @@ function suggest(t, r){
   return out.slice(0,3);
 }
 
-function bench(cur){
+function renderBench(cur){
   const rows = POSTS[cur];
   const box = document.getElementById("bench");
   if(!rows){ box.innerHTML = ""; return; }
@@ -165,7 +165,7 @@ document.getElementById("run").onclick = ()=>{
     <div class="sugg"><div class="h">이렇게 바꿔 보세요</div>
       ${suggest(t,r).map(([s2,n])=>`<div class="it">${esc(s2)}<small>${n}</small></div>`).join("")}
     </div>`;
-  bench(cur);
+  renderBench(cur);
 };
 
 document.getElementById("ttl").addEventListener("keydown", e=>{
@@ -273,14 +273,14 @@ document.getElementById("ttl").addEventListener("keydown", e=>{
 
 <!-- 글별 판정 -->
 <section class="sheet">
-  <div class="cap">05 · Per-post Verdict</div>
+  <div class="cap">04 · Per-post Verdict</div>
   <table class="ptab" id="ptab"></table>
   <div class="cut"><i></i><span id="cutNote"></span><i></i></div>
 </section>
 
 <!-- 처방 -->
 <section class="sheet">
-  <div class="cap">04 · Prescription</div>
+  <div class="cap">05 · Prescription</div>
   <div class="plan" id="plan"></div>
 </section>
 
@@ -490,7 +490,7 @@ function render(){
       P.yes.map(([t,n])=>`<li><b>${t}</b><small>${n}</small></li>`).join("")}</ul></div>
     <div class="week">${P.week.map(([d,t])=>`<div><b>${d}</b>${t}</div>`).join("")}</div>`;
 
-  bench(cur);
+  renderBench(cur);
 
   document.getElementById("diag").classList.remove("on");
   const db = document.getElementById("diagBtn");
