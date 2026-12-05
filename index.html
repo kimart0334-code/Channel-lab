@@ -65,6 +65,7 @@ body{
 .tbl td{padding:13px 8px;border-bottom:1px solid var(--line);text-align:center;color:var(--ink2)}
 .tbl td.l{text-align:left}
 .tbl .ti{font-size:12.5px;font-weight:500;color:var(--ink);display:block;max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl td.rs{text-align:left;font-size:11.5px;color:var(--mut);line-height:1.5}
 .tbl .dt{font-size:11px;color:var(--mut);margin-top:2px}
 
 /* 섹션 제목 */
@@ -134,6 +135,10 @@ body{
   <div class="v mono" id="chSample">—</div>
   <div class="k">최근 글 표본</div>
 </div>
+<div class="row">
+  <div class="v" id="chTotal" style="font-size:15px;font-weight:500;color:var(--mut)">—</div>
+  <div class="k">전체 글 중 분석</div>
+</div>
 
 <!-- 등급 게이지 -->
 <div class="gauge">
@@ -163,7 +168,7 @@ body{
 <!-- 노출 표 -->
 <div class="sh">노출 상태 <small>최근 글 · 채널탭 기준</small></div>
 <table class="tbl">
-  <thead><tr><th>노출 상태</th><th>지수</th></tr></thead>
+  <thead><tr><th>노출 상태</th><th>지수</th><th>이유</th></tr></thead>
   <tbody id="tbl"></tbody>
 </table>
 
@@ -219,16 +224,16 @@ const DATA = {
 
 const POSTS = {
   "kimart0334":[
-    ["오색별빛정원전, 밤 9시에 끝나는 줄 알았죠? 토요일은 23시까지예요",1,"12.05"],
-    ["신제품 최자 해장 와퍼, 패티 2장에 반숙까지 넣고 1월 5일까지만 판매",1,"12.05"],
-    ["2주 만에 15만 개 팔린 성시경 라면 2탄, 육개장칼면 12월 중순 나와요",null,"12.05"],
-    ["차백도 X NCT 재민 굿즈, 음료 3잔이면 포토홀더까지 받아요",1,"12.05"],
-    ["8분 만에 품절된 스타벅스 헬로키티 2차, 머그 30,000원부터예요",1,"12.04"],
-    ["길리안 4,300원 그냥 드시게요? 배라 12월 이달의 맛 600원 더블업",null,"12.04"],
-    ["케첩까지 저당으로 바꾸는 시대, 앞면 말고 뒷면 이것부터 보세요",1,"12.03"],
-    ["자색양파 100g에 40kcal, 그런데 껍질 버리면 손해인 이유",1,"12.03"],
-    ["콤부차 한 병에 각설탕 5개? 당 확인이 먼저예요",1,"12.02"],
-    ["그릭요거트, 다이어트에 좋다는데 왜 살이 안 빠질까?",1,"12.02"]
+    ["오색별빛정원전, 밤 9시에 끝나는 줄 알았죠?",1,"12.05","제목 38자 · 사진 10장 · 첫 문단 결론"],
+    ["신제품 최자 해장 와퍼, 패티 2장에 반숙까지",1,"12.05","제목 40자 · 사진 6장 · 출시 당일 오전"],
+    ["2주 만에 15만 개 팔린 성시경 라면 2탄",null,"12.05","제목 42자 · 같은 소재 동시 발행"],
+    ["차백도 X NCT 재민 굿즈, 음료 3잔이면",1,"12.05","제목 35자 · 사진 7장"],
+    ["8분 만에 품절된 스타벅스 헬로키티 2차",1,"12.04","제목 38자 · 사진 9장"],
+    ["길리안 4,300원 그냥 드시게요? 배라 12월",null,"12.04","제목 43자 · 발행 직후 반영 전"],
+    ["케첩까지 저당으로 바꾸는 시대",1,"12.03","제목 35자 · 사진 14장"],
+    ["자색양파 100g에 40kcal",1,"12.03","제목 36자 · 사진 15장"],
+    ["콤부차 한 병에 각설탕 5개?",1,"12.02","제목 27자 · 사진 9장"],
+    ["그릭요거트, 다이어트에 좋다는데 왜",1,"12.02","제목 29자 · 사진 9장"]
   ]
 };
 
@@ -286,6 +291,8 @@ function render(){
   const total = d.ranks.length;
   const ok = d.ranks.filter(r=>r).length;
   document.getElementById("chSample").textContent = total + "편";
+  const tot = {kimart0334:42, kimart0922:40, hoya1082:15}[cur] || total;
+  document.getElementById("chTotal").textContent = "총 " + tot + "건 중 최근 " + total + "건";
 
   drawArc(d.gi);
   document.getElementById("arcGrade").textContent = GRADES[d.gi];
@@ -307,12 +314,13 @@ function render(){
   const tb=document.getElementById("tbl");
   const rows = POSTS[cur];
   if(!rows){
-    tb.innerHTML = `<tr><td colspan="2" style="color:var(--mut);padding:26px 0">본문 정밀 분석 전입니다.</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="3" style="color:var(--mut);padding:26px 0">본문 정밀 분석 전입니다.</td></tr>`;
   } else {
-    tb.innerHTML = rows.map(([t,r,dt])=>`
+    tb.innerHTML = rows.map(([t,r,dt,why])=>`
       <tr>
         <td>${r ? `<span class="pill g">정상노출</span>` : `<span class="pill k">검색 비허용</span>`}</td>
         <td>${r ? `<span class="pill b">${r===1?"1위":r+"위"}</span>` : `<span class="pill k">없음</span>`}</td>
+        <td class="rs">${why}</td>
       </tr>`).join("");
   }
 
