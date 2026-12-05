@@ -266,8 +266,12 @@ function drawGauge(svg, ratio, labels, caption, valueText){
     const c = labels ? TICK[i] : "#4a4a4f";
     out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${labels?3.4:1.6}" stroke-linecap="round"/>`;
   }
-  // 위치 점
-  const [dx,dy]=pt(Math.max(0,Math.min(1,ratio)), r-3);
+  // 중심에서 점까지 선
+  const p0 = Math.max(0,Math.min(1,ratio));
+  const [dx,dy]=pt(p0, r-3);
+  const [ix,iy]=pt(p0, 34);
+  out += `<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="#8e8e93" stroke-width="1.4"/>`;
+  out += `<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="2.6" fill="#8e8e93"/>`;
   out += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="8" fill="#fff"/>`;
   // 라벨
   if(labels){
@@ -282,8 +286,8 @@ function drawGauge(svg, ratio, labels, caption, valueText){
     });
   }
   // 가운데 글자
-  out += `<text class="gc" x="${cx}" y="${cy-42}" text-anchor="middle">${caption}</text>`;
-  out += `<text class="gv2" x="${cx}" y="${cy-14}" text-anchor="middle">${valueText}</text>`;
+  out += `<text class="gc" x="${cx}" y="${cy-52}" text-anchor="middle">${caption}</text>`;
+  out += `<text class="gv2" x="${cx}" y="${cy-26}" text-anchor="middle">${valueText}</text>`;
   svg.innerHTML = out;
 }
 
