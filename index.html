@@ -146,13 +146,13 @@ body{
 <!-- 등급 게이지 -->
 <div class="gauge">
   <div class="gcap">채널 지수</div>
-  <svg id="arc1" viewBox="0 0 420 262"></svg>
+  <svg id="arc1" viewBox="0 0 420 288"></svg>
   <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl1"></div><div class="gkn" id="kn1"></div><div class="glb" id="lb1">—</div></div>
 </div>
 
 <div class="gauge">
   <div class="gcap">노출률</div>
-  <svg id="arc2" viewBox="0 0 420 262"></svg>
+  <svg id="arc2" viewBox="0 0 420 288"></svg>
   <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl2"></div><div class="gkn" id="kn2"></div><div class="glb" id="lb2">—</div></div>
 </div>
 
@@ -281,8 +281,15 @@ function drawGauge(svg, ratio, labels, caption, valueText, color){
       out += `<text class="gl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
     });
   }
-  out += `<text class="gc" x="${cx}" y="${cy-52}" text-anchor="middle">${caption}</text>`;
-  out += `<text class="gv2" x="${cx}" y="${cy-22}" text-anchor="middle" fill="${color||'#f5f5f7'}">${valueText}</text>`;
+  // 바늘: 중심에서 눈금까지
+  const p0 = Math.max(0,Math.min(1,ratio));
+  const [tx,ty]=pt(p0, r-4);
+  out += `<line x1="${cx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${color||'#f5f5f7'}" stroke-width="2.6" stroke-linecap="round"/>`;
+  out += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="6.5" fill="${color||'#f5f5f7'}"/>`;
+  out += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2.6" fill="#1c1c1e"/>`;
+  out += `<circle cx="${cx}" cy="${cy}" r="8" fill="#2c2c2e" stroke="${color||'#f5f5f7'}" stroke-width="2"/>`;
+  out += `<text class="gc" x="${cx}" y="${cy+46}" text-anchor="middle">${caption}</text>`;
+  out += `<text class="gv2" x="${cx}" y="${cy+74}" text-anchor="middle" fill="${color||'#f5f5f7'}">${valueText}</text>`;
   svg.innerHTML = out;
 }
 
