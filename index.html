@@ -146,13 +146,13 @@ body{
 <!-- 등급 게이지 -->
 <div class="gauge">
   <div class="gcap">채널 지수</div>
-  <svg id="arc1" viewBox="0 0 420 274"></svg>
+  <svg id="arc1" viewBox="0 0 420 262"></svg>
   <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl1"></div><div class="gkn" id="kn1"></div><div class="glb" id="lb1">—</div></div>
 </div>
 
 <div class="gauge">
   <div class="gcap">노출률</div>
-  <svg id="arc2" viewBox="0 0 420 274"></svg>
+  <svg id="arc2" viewBox="0 0 420 262"></svg>
   <div class="gbar"><div class="gtr"></div><div class="gfl" id="fl2"></div><div class="gkn" id="kn2"></div><div class="glb" id="lb2">—</div></div>
 </div>
 
@@ -255,13 +255,13 @@ let cur = "kimart0334";
 const TICK = ["#30d158","#30d158","#30d158","#30d158","#0a84ff","#0a84ff","#bf5af2","#bf5af2","#ff9f0a","#ff9f0a","#ff9f0a","#ff453a"];
 
 function drawGauge(svg, ratio, labels, caption, valueText, color){
-  const cx=210, cy=214, r=144;
+  const cx=210, cy=196, r=140;
   const ang = p => (190 - 200*p)*Math.PI/180;
   const pt = (p,rad) => [cx+rad*Math.cos(ang(p)), cy-rad*Math.sin(ang(p))];
   const n = labels ? labels.length-1 : 10;
   let out = "";
   const [sx,sy]=pt(0,r), [ex,ey]=pt(1,r);
-  out += `<path d="M${sx} ${sy} A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#2c2c2e" stroke-width="1.4"/>`;
+  out += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} A${r} ${r} 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#2c2c2e" stroke-width="1.4"/>`;
   for(let i=0;i<=n;i++){
     const p=i/n;
     const long = labels && labels[i].indexOf("최적")===0;
