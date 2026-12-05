@@ -116,6 +116,18 @@ textarea:focus{outline:none;border-color:var(--green)}
 .hit small{color:var(--mut);display:block;font-size:11px}
 .clear{color:var(--green);font-weight:700;padding:10px 0}
 
+/* ── 글별 판정 */
+.ptab{width:100%;border-collapse:collapse;font-size:12px}
+.ptab th{font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--mut);
+  text-align:left;padding:0 0 8px;border-bottom:1px solid var(--rule)}
+.ptab th.r,.ptab td.r{text-align:right}
+.ptab td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+.ptab td.ti{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ptab tr.miss td{color:var(--red)}
+.ptab tr.miss td.ti{color:var(--red)}
+.cut{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11.5px;color:var(--mut)}
+.cut i{flex:1;height:1px;background:var(--red);opacity:.4}
+
 /* ── 처방 */
 .plan{margin-top:4px}
 .pblock{margin-top:14px}
@@ -232,6 +244,13 @@ textarea:focus{outline:none;border-color:var(--green)}
   </div>
 </section>
 
+<!-- 글별 판정 -->
+<section class="sheet">
+  <div class="cap">05 · Per-post Verdict</div>
+  <table class="ptab" id="ptab"></table>
+  <div class="cut"><i></i><span id="cutNote"></span><i></i></div>
+</section>
+
 <!-- 처방 -->
 <section class="sheet">
   <div class="cap">04 · Prescription</div>
@@ -328,6 +347,24 @@ const PLAN = {
   }
 };
 
+
+const POSTS = {
+  "kimart0334":[
+    ["오색별빛정원전, 밤 9시에 끝나는 줄 알았죠? 토요일은 23시까지예요",1662,10,38,1],
+    ["신제품 최자 해장 와퍼, 패티 2장에 반숙까지 넣고 1월 5일까지만 판매",1460,6,40,1],
+    ["2주 만에 15만 개 팔린 성시경 라면 2탄, 육개장칼면 12월 중순 나와요",1452,8,42,null],
+    ["차백도 X NCT 재민 굿즈, 음료 3잔이면 포토홀더까지 받아요",1568,7,35,1],
+    ["8분 만에 품절된 스타벅스 헬로키티 2차, 머그 30,000원부터예요",1391,9,38,1],
+    ["길리안 4,300원 그냥 드시게요? 배라 12월 이달의 맛 600원 더블업",1292,6,43,null],
+    ["케첩까지 저당으로 바꾸는 시대, 앞면 말고 뒷면 이것부터 보세요",1719,14,35,1],
+    ["자색양파 100g에 40kcal, 그런데 껍질 버리면 손해인 이유",1700,15,36,1],
+    ["콤부차 한 병에 각설탕 5개? 당 확인이 먼저예요",1320,9,27,1],
+    ["그릭요거트, 다이어트에 좋다는데 왜 살이 안 빠질까?",1306,9,29,1],
+    ["이디야 대추 수정과 4,500원, 커피 말고 뭐 마시지?",1284,6,31,2],
+    ["쿠팡 마감세일 5,000원에 산 돼지불백, 깻잎에 싸먹으면 맛있어요",837,6,41,1]
+  ]
+};
+
 const ARC = 182;
 let cur = "kimart0334";
 
@@ -394,6 +431,27 @@ function render(){
       <div class="track"><i style="width:${sc}%;background:${colorFor(sc)}"></i></div>
       <div class="note">${note}</div>
     </div>`).join("");
+
+
+  // 글별 판정
+  const pt = document.getElementById("ptab");
+  const rows = POSTS[cur];
+  if(!rows){
+    pt.innerHTML = '<tr><td style="color:var(--mut);padding:14px 0">이 채널은 본문 정밀 분석 전입니다.</td></tr>';
+    document.getElementById("cutNote").textContent = "분석 대기";
+  } else {
+    pt.innerHTML = `<tr><th>제목</th><th class="r">제목</th><th class="r">본문</th><th class="r">사진</th></tr>` +
+      rows.map(([t,c,i,tl,r])=>`
+      <tr class="${r?'':'miss'}">
+        <td class="ti">${t}</td>
+        <td class="r"><b>${tl}</b>자</td>
+        <td class="r">${c.toLocaleString()}</td>
+        <td class="r">${i}</td>
+      </tr>`).join("");
+    const miss = rows.filter(r=>!r[4]).length;
+    document.getElementById("cutNote").textContent =
+      `제목 42자 이상 ${miss}편은 모두 누락 · 41자 이하 ${rows.length-miss}편은 모두 노출`;
+  }
 
   // 처방
   const pl = document.getElementById("plan");
