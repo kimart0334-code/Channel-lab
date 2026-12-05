@@ -35,6 +35,16 @@ body{
 .pb[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
 
 /* 정보 행 */
+.sh{text-align:center;font-size:13px;font-weight:600;color:var(--ink);padding:28px 0 10px;border-bottom:0}
+.sh small{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:3px}
+.acc{text-align:center;border-bottom:1px solid var(--line)}
+.acc>button{width:100%;background:none;border:0;padding:22px 0;color:var(--ink);font:600 13px/1.4 inherit;font-family:inherit;cursor:pointer}
+.acc .body{display:none;padding:0 0 14px}
+.acc.open .body{display:block}
+.acc .body>div{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:7px 2px;border-bottom:1px solid var(--line)}
+.acc .body>div:last-child{border-bottom:0}
+.acc .body>div b{font-weight:600;color:var(--ink)}
+
 .plist{margin-top:2px}
 .post{padding:16px 0;border-bottom:1px solid var(--line);text-align:center}
 .post:last-child{border-bottom:0}
