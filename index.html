@@ -68,6 +68,12 @@ body{
 .tbl td.rs{text-align:left;font-size:11.5px;color:var(--mut);line-height:1.5}
 .tbl .dt{font-size:11px;color:var(--mut);margin-top:2px}
 
+.plist{margin-top:2px}
+.post{padding:15px 0;border-bottom:1px solid var(--line)}
+.post .ph{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.post .pt{font-size:13px;color:var(--ink);line-height:1.45;text-align:center}
+.post .pr{font-size:11.5px;color:var(--mut);text-align:center;margin-top:4px}
+
 /* 섹션 제목 */
 .sh{display:flex;align-items:center;justify-content:center;gap:6px;padding:26px 0 10px;
   font-size:14px;font-weight:700;color:var(--ink)}
@@ -166,11 +172,8 @@ body{
 </div>
 
 <!-- 노출 표 -->
-<div class="sh">노출 상태 <small>최근 글 · 채널탭 기준</small></div>
-<table class="tbl">
-  <thead><tr><th>노출 상태</th><th>지수</th><th>이유</th></tr></thead>
-  <tbody id="tbl"></tbody>
-</table>
+<div class="sh">노출률 <small id="rateHead">—</small></div>
+<div class="plist" id="tbl"></div>
 
 <!-- 상위노출 키워드 -->
 <div class="sh">상위노출 키워드 <small>최근 글 기준</small></div>
@@ -224,16 +227,16 @@ const DATA = {
 
 const POSTS = {
   "kimart0334":[
-    ["오색별빛정원전, 밤 9시에 끝나는 줄 알았죠?",1,"12.05","제목 38자 · 사진 10장 · 첫 문단 결론"],
-    ["신제품 최자 해장 와퍼, 패티 2장에 반숙까지",1,"12.05","제목 40자 · 사진 6장 · 출시 당일 오전"],
-    ["2주 만에 15만 개 팔린 성시경 라면 2탄",null,"12.05","제목 42자 · 같은 소재 동시 발행"],
-    ["차백도 X NCT 재민 굿즈, 음료 3잔이면",1,"12.05","제목 35자 · 사진 7장"],
-    ["8분 만에 품절된 스타벅스 헬로키티 2차",1,"12.04","제목 38자 · 사진 9장"],
-    ["길리안 4,300원 그냥 드시게요? 배라 12월",null,"12.04","제목 43자 · 발행 직후 반영 전"],
-    ["케첩까지 저당으로 바꾸는 시대",1,"12.03","제목 35자 · 사진 14장"],
-    ["자색양파 100g에 40kcal",1,"12.03","제목 36자 · 사진 15장"],
-    ["콤부차 한 병에 각설탕 5개?",1,"12.02","제목 27자 · 사진 9장"],
-    ["그릭요거트, 다이어트에 좋다는데 왜",1,"12.02","제목 29자 · 사진 9장"]
+    ["오색별빛정원전, 밤 9시에 끝나는 줄 알았죠?",1,"12.05","제목 38자"],
+    ["신제품 최자 해장 와퍼, 패티 2장에 반숙까지",1,"12.05","제목 40자"],
+    ["2주 만에 15만 개 팔린 성시경 라면 2탄",null,"12.05","제목 42자 초과"],
+    ["차백도 X NCT 재민 굿즈, 음료 3잔이면",1,"12.05","제목 35자"],
+    ["8분 만에 품절된 스타벅스 헬로키티 2차",1,"12.04","제목 38자"],
+    ["길리안 4,300원 그냥 드시게요? 배라 12월",null,"12.04","제목 43자 초과"],
+    ["케첩까지 저당으로 바꾸는 시대",1,"12.03","제목 35자"],
+    ["자색양파 100g에 40kcal",1,"12.03","제목 36자"],
+    ["콤부차 한 병에 각설탕 5개?",1,"12.02","제목 27자"],
+    ["그릭요거트, 다이어트에 좋다는데 왜",1,"12.02","제목 29자"]
   ]
 };
 
@@ -313,35 +316,20 @@ function render(){
 
   const tb=document.getElementById("tbl");
   const rows = POSTS[cur];
+  document.getElementById("rateHead").textContent =
+    Math.round(ok/total*100)+"% · " + total + "편 중 " + ok + "편";
   if(!rows){
-    tb.innerHTML = `<tr><td colspan="3" style="color:var(--mut);padding:26px 0">본문 정밀 분석 전입니다.</td></tr>`;
+    tb.innerHTML = `<div class="post"><div class="pr" style="padding:20px 0">본문 정밀 분석 전입니다.</div></div>`;
   } else {
     tb.innerHTML = rows.map(([t,r,dt,why])=>`
-      <tr>
-        <td>${r ? `<span class="pill g">정상노출</span>` : `<span class="pill k">검색 비허용</span>`}</td>
-        <td>${r ? `<span class="pill b">${r===1?"1위":r+"위"}</span>` : `<span class="pill k">없음</span>`}</td>
-        <td class="rs">${why}</td>
-      </tr>`).join("");
-  }
-
-  // 상위노출 키워드
-  const kw = KW[cur] || [];
-  document.getElementById("kwN").textContent = kw.length;
-  document.getElementById("kwTop").textContent = kw.filter(k=>k[1]===1).length;
-  document.getElementById("kwPost").textContent = total;
-  document.getElementById("kwRate").textContent = Math.round(ok/total*100)+"%";
-  const kt = document.getElementById("kwTbl");
-  if(!kw.length){
-    kt.innerHTML = `<tr><td colspan="3" style="color:var(--mut);padding:26px 0">노출된 키워드가 없습니다.</td></tr>`;
-  } else {
-    kt.innerHTML = kw.map(([k,tot,ch])=>`
-      <tr>
-        <td class="l" style="font-size:13px;font-weight:500;color:var(--ink)">${k}</td>
-        <td><div class="r">
-          <span class="pill ${tot===1?'g':'b'}">통합 ${tot}위</span>
-          <span class="pill ${ch===1?'g':'b'}">채널 ${ch}위</span></div></td>
-        <td class="na">—</td>
-      </tr>`).join("");
+      <div class="post">
+        <div class="ph">
+          <span class="pill ${r?'g':'k'}">${r?'정상노출':'검색 비허용'}</span>
+          <span class="pill ${r?'b':'k'}">${r?(r===1?'1위':r+'위'):'없음'}</span>
+        </div>
+        <div class="pt">${t}</div>
+        <div class="pr">${why}</div>
+      </div>`).join("");
   }
 
   renderPlan();
