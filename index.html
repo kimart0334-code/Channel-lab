@@ -6,13 +6,9 @@
 <title>채널 연구소</title>
 <style>
 :root{
-  --bg:#ffffff; --ink:#1a1a1a; --ink2:#444; --mut:#9b9b9b; --line:#f0f0f0;
-  --green:#22c55e; --greenBg:#e8f8ee; --blue:#3b82f6; --black:#111;
-  --red:#ef4444; --amber:#f59e0b;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0b0b0c; --ink:#f2f2f2; --ink2:#c9c9c9; --mut:#7c7c7c; --line:#1e1e20;
-  --greenBg:#12291b; --black:#f2f2f2;}
+  --bg:#1c1c1e; --ink:#f5f5f7; --ink2:#c7c7cc; --mut:#8e8e93; --line:#2c2c2e;
+  --green:#30d158; --greenBg:#12341d; --blue:#0a84ff; --black:#3a3a3c;
+  --red:#ff453a; --amber:#ff9f0a; --track:#3a3a3c;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -37,6 +33,7 @@ body{
 .row .k{font-size:12.5px;color:var(--mut);margin-top:5px}
 .row .pillline{display:flex;justify-content:center;gap:6px;align-items:center}
 .pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff}
+.pill.k{color:#f5f5f7}
 .pill.g{background:var(--green)}
 .pill.b{background:var(--blue)}
 .pill.k{background:var(--black)}
@@ -48,6 +45,12 @@ body{
 .gauge .center{position:absolute;left:0;right:0;top:60%;transform:translateY(-50%);pointer-events:none}
 .gauge .center .t{font-size:12.5px;color:var(--ink2)}
 .gauge .center .g{font-size:15px;font-weight:800;margin-top:3px}
+.bar{position:relative;margin:18px 22px 0;height:26px}
+.bar .tr{position:absolute;left:0;right:0;top:12px;height:3px;background:var(--track);border-radius:2px}
+.bar .fl{position:absolute;left:0;top:12px;height:3px;background:var(--blue);border-radius:2px;transition:width .8s ease}
+.bar .kn{position:absolute;top:5px;width:15px;height:15px;border-radius:50%;background:var(--blue);
+  box-shadow:0 0 0 3px var(--bg);transform:translateX(-50%);transition:left .8s ease}
+.bar .lb{position:absolute;top:4px;font-size:11px;color:var(--ink2);right:-4px;transform:translateX(100%)}
 
 /* 표 */
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
@@ -137,6 +140,8 @@ body{
     <div class="t">채널 지수</div>
     <div class="g" id="arcGrade">—</div>
   </div>
+  <div class="bar"><div class="tr"></div><div class="fl" id="barFl" style="width:0%"></div>
+    <div class="kn" id="barKn" style="left:0%"></div><div class="lb" id="barLb">—</div></div>
 </div>
 
 <div class="row">
@@ -283,6 +288,10 @@ function render(){
 
   drawArc(d.gi);
   document.getElementById("arcGrade").textContent = GRADES[d.gi];
+  const pct = d.gi/(GRADES.length-1)*100;
+  document.getElementById("barFl").style.width = pct+"%";
+  document.getElementById("barKn").style.left = pct+"%";
+  document.getElementById("barLb").textContent = GRADES[d.gi];
 
   const pt=document.getElementById("pTopic"), ptt=document.getElementById("pTotal"), pe=document.getElementById("pExp");
   pt.textContent = GRADES[d.gi]; pt.className = "pill " + (d.gi>=8?"b":d.gi>=4?"g":"k");
