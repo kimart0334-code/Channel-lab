@@ -71,6 +71,15 @@ body{
 .acc .body div{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;color:var(--ink2)}
 .acc .body b{font-weight:600;color:var(--ink)}
 
+/* 상위노출 요약 */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line)}
+.strip div{padding:16px 4px;text-align:center;border-right:1px solid var(--line)}
+.strip div:last-child{border-right:0}
+.strip .v{font:700 16px/1.2 'JetBrains Mono',monospace}
+.strip .k{font-size:10.5px;color:var(--mut);margin-top:5px}
+.kw .r{display:flex;justify-content:center;gap:4px}
+.kw .na{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:11px}
+
 /* 제목 진단 */
 .input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
   color:var(--ink);font:500 15px/1.4 inherit;text-align:center}
@@ -155,6 +164,19 @@ body{
   <tbody id="tbl"></tbody>
 </table>
 
+<!-- 상위노출 키워드 -->
+<div class="sh">상위노출 키워드 <small>최근 글 기준</small></div>
+<div class="strip">
+  <div><div class="v" id="kwN">—</div><div class="k">노출 키워드</div></div>
+  <div><div class="v" id="kwTop">—</div><div class="k">1위</div></div>
+  <div><div class="v" id="kwPost">—</div><div class="k">최근 글</div></div>
+  <div><div class="v" id="kwRate">—</div><div class="k">노출률</div></div>
+</div>
+<table class="tbl kw">
+  <thead><tr><th>키워드</th><th>순위</th><th>월 검색량</th></tr></thead>
+  <tbody id="kwTbl"></tbody>
+</table>
+
 <!-- 제목 진단 -->
 <div class="sh">제목 진단 <small>후킹 점수</small></div>
 <input class="input" id="ttl" placeholder="제목을 넣어 보세요" autocomplete="off">
@@ -200,6 +222,15 @@ const POSTS = {
     ["콤부차 한 병에 각설탕 5개? 당 확인이 먼저예요",1,"12.02"],
     ["그릭요거트, 다이어트에 좋다는데 왜 살이 안 빠질까?",1,"12.02"]
   ]
+};
+
+
+const KW = {
+  "kimart0334":[["오색별빛정원전",1,1],["스타벅스 헬로키티 2차",1,1],["콤부차 당 확인",1,1],
+                ["그릭요거트 다이어트",1,1],["이디야 대추 수정과",2,2],["자색양파 껍질",1,1]],
+  "kimart0922":[],
+  "hoya1082":[["생굴 노로바이러스",1,1],["독감 주사 시기",1,1],["잔기침 원인",1,1],
+              ["ESR 염증수치",2,2],["단백뇨 1+",2,2]]
 };
 
 let cur = "kimart0334";
@@ -273,6 +304,26 @@ function render(){
         <td>${r ? `<span class="pill g">정상노출</span>` : `<span class="pill k">검색 비허용</span>`}</td>
         <td>${r ? `<span class="pill b">${r===1?"1위":r+"위"}</span>` : `<span class="pill k">없음</span>`}</td>
         <td class="l"><span class="ti">${t}</span><span class="dt">${dt}</span></td>
+      </tr>`).join("");
+  }
+
+  // 상위노출 키워드
+  const kw = KW[cur] || [];
+  document.getElementById("kwN").textContent = kw.length;
+  document.getElementById("kwTop").textContent = kw.filter(k=>k[1]===1).length;
+  document.getElementById("kwPost").textContent = total;
+  document.getElementById("kwRate").textContent = Math.round(ok/total*100)+"%";
+  const kt = document.getElementById("kwTbl");
+  if(!kw.length){
+    kt.innerHTML = `<tr><td colspan="3" style="color:var(--mut);padding:26px 0">노출된 키워드가 없습니다.</td></tr>`;
+  } else {
+    kt.innerHTML = kw.map(([k,tot,ch])=>`
+      <tr>
+        <td class="l" style="font-size:13px;font-weight:500;color:var(--ink)">${k}</td>
+        <td><div class="r">
+          <span class="pill ${tot===1?'g':'b'}">통합 ${tot}위</span>
+          <span class="pill ${ch===1?'g':'b'}">채널 ${ch}위</span></div></td>
+        <td class="na">—</td>
       </tr>`).join("");
   }
 
