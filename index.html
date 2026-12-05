@@ -288,54 +288,7 @@ function renderPick(){
     const b=document.createElement("button");
     b.className="pb"; b.setAttribute("aria-pressed", id===cur?"true":"false");
     b.textContent=d.name;
-    b.onclick=()=>{cur=id; 
-/* ── 홈 화면에 추가 */
-let deferredPrompt = null;
-const box = document.getElementById("installBox");
-const hint = document.getElementById("installHint");
-const btn = document.getElementById("installBtn");
-const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  if(!standalone) box.classList.add("on");
-});
-
-window.addEventListener("appinstalled", () => {
-  box.classList.remove("on");
-});
-
-btn.onclick = async () => {
-  if(deferredPrompt){
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if(outcome === "accepted") box.classList.remove("on");
-    deferredPrompt = null;
-    return;
-  }
-  // iOS 등 프롬프트가 없는 환경
-  hint.textContent = "사파리 하단 공유 버튼을 누르고 '홈 화면에 추가'를 고르세요.";
-};
-
-if(!standalone){
-  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(iOS){
-    box.classList.add("on");
-    hint.textContent = "공유 버튼 → 홈 화면에 추가";
-  } else if(!deferredPrompt){
-    // 설치 프롬프트가 아직 없어도 버튼은 보여 준다
-    setTimeout(()=>{ if(!standalone) box.classList.add("on"); }, 1200);
-  }
-}
-
-if("serviceWorker" in navigator){
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(()=>{});
-  });
-}
-
-render();};
+    b.onclick=()=>{cur=id; render();};
     p.appendChild(b);
   });
 }
@@ -501,6 +454,52 @@ document.getElementById("diagBtn").onclick = ()=>{
 document.getElementById("accTopic").querySelector("button").onclick = e=>{
   e.currentTarget.parentElement.classList.toggle("open");
 };
+
+/* ── 홈 화면에 추가 */
+let deferredPrompt = null;
+const box = document.getElementById("installBox");
+const hint = document.getElementById("installHint");
+const btn = document.getElementById("installBtn");
+const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!standalone) box.classList.add("on");
+});
+
+window.addEventListener("appinstalled", () => {
+  box.classList.remove("on");
+});
+
+btn.onclick = async () => {
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if(outcome === "accepted") box.classList.remove("on");
+    deferredPrompt = null;
+    return;
+  }
+  // iOS 등 프롬프트가 없는 환경
+  hint.textContent = "사파리 하단 공유 버튼을 누르고 '홈 화면에 추가'를 고르세요.";
+};
+
+if(!standalone){
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(iOS){
+    box.classList.add("on");
+    hint.textContent = "공유 버튼 → 홈 화면에 추가";
+  } else if(!deferredPrompt){
+    // 설치 프롬프트가 아직 없어도 버튼은 보여 준다
+    setTimeout(()=>{ if(!standalone) box.classList.add("on"); }, 1200);
+  }
+}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
 
 render();
 </script>
